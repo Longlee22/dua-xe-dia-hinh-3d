@@ -1,11 +1,11 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 // Camera luôn bám theo và nhìn vào xe, di chuyển mượt.
 public class CameraFollow : MonoBehaviour
 {
     public Transform target;
-    public Vector3 offset = new Vector3(0f, 3.5f, -8f);
-    public float posSmooth = 6f, rotSmooth = 8f, lookHeight = 1.2f;
+    public Vector3 offset = new Vector3(0f, 2.4f, -6.5f);
+    public float posSmooth = 6f, rotSmooth = 8f, lookHeight = 1.0f;
 
     public void Snap()
     {

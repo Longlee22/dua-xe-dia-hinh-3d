@@ -1,3 +1,4 @@
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
@@ -7,6 +8,9 @@ public class SelectionMenu : MonoBehaviour
 {
     public enum Kind { Xe, NhanVat, DiaHinh }
     public Kind kind = Kind.Xe;
+
+    readonly List<Button> cardButtons = new List<Button>();
+    Button backBtn;
 
     string[] Names()
     {
@@ -33,15 +37,25 @@ public class SelectionMenu : MonoBehaviour
     }
     string Folder() { return kind == Kind.Xe ? "Images/Cars" : kind == Kind.NhanVat ? "Images/Characters" : "Images/Terrains"; }
     string Title() { return kind == Kind.Xe ? "CHỌN XE" : kind == Kind.NhanVat ? "CHỌN NHÂN VẬT" : "CHỌN ĐỊA HÌNH"; }
+    string Subtitle()
+    {
+        switch (kind)
+        {
+            case Kind.Xe: return "Chọn chiếc xe bạn muốn lái";
+            case Kind.NhanVat: return "Chọn tay đua đồng hành";
+            default: return "Chọn địa hình cho đường đua";
+        }
+    }
     string PrevScene() { return kind == Kind.Xe ? SceneNames.MenuChinh : kind == Kind.NhanVat ? SceneNames.ChonXe : SceneNames.ChonNhanVat; }
     string NextScene() { return kind == Kind.Xe ? SceneNames.ChonNhanVat : kind == Kind.NhanVat ? SceneNames.ChonDiaHinh : SceneNames.DuaXe; }
+    int Step() { return kind == Kind.Xe ? 1 : kind == Kind.NhanVat ? 2 : 3; }
     Color[] Colors()
     {
         switch (kind)
         {
-            case Kind.Xe: return new[] { new Color(0.35f, 0.45f, 0.25f), new Color(0.9f, 0.5f, 0.15f), new Color(0.75f, 0.2f, 0.2f) };
-            case Kind.NhanVat: return new[] { new Color(0.25f, 0.5f, 0.9f), new Color(0.95f, 0.8f, 0.2f), new Color(0.95f, 0.45f, 0.7f) };
-            default: return new[] { new Color(0.85f, 0.7f, 0.4f), new Color(0.2f, 0.5f, 0.2f), new Color(0.5f, 0.5f, 0.55f), new Color(0.35f, 0.25f, 0.15f) };
+            case Kind.Xe: return new[] { new Color(0.62f, 0.72f, 0.52f), new Color(0.96f, 0.72f, 0.44f), new Color(0.90f, 0.55f, 0.50f) };
+            case Kind.NhanVat: return new[] { new Color(0.55f, 0.72f, 0.94f), new Color(0.98f, 0.86f, 0.50f), new Color(0.97f, 0.66f, 0.82f) };
+            default: return new[] { new Color(0.95f, 0.85f, 0.64f), new Color(0.62f, 0.79f, 0.58f), new Color(0.74f, 0.74f, 0.78f), new Color(0.60f, 0.48f, 0.36f) };
         }
     }
 
@@ -49,51 +63,95 @@ public class SelectionMenu : MonoBehaviour
     {
         var canvas = UIHelper.CreateCanvas();
         var r = canvas.transform;
-        UIHelper.MakeImage(r, "Background", new Color(0.07f, 0.09f, 0.15f), Vector2.zero, Vector2.one);
-        UIHelper.MakeText(r, "Title", Title(), 80, new Vector2(0.5f, 1f), new Vector2(0, -90), new Vector2(1400, 110));
+
+        UIHelper.MakeImage(r, "Background", UITheme.Bg, Vector2.zero, Vector2.one);
+        UIHelper.MakeCircle(r, "BlobTR", new Color(0.97f, 0.53f, 0.10f, 0.10f), new Vector2(1f, 1f), new Vector2(320, 260), 860);
+        UIHelper.MakeCircle(r, "BlobBL", new Color(0.16f, 0.42f, 0.80f, 0.08f), new Vector2(0f, 0f), new Vector2(-140, -140), 760);
+
+        // Thanh tiến trình bước
+        UIHelper.MakeText(r, "Step", "BƯỚC " + Step() + " / 3", 24, new Vector2(0.5f, 1f), new Vector2(0, -58),
+            new Vector2(600, 32), TextAnchor.MiddleCenter, UITheme.Accent, true);
+        UIHelper.MakeText(r, "Title", Title(), 74, new Vector2(0.5f, 1f), new Vector2(0, -112),
+            new Vector2(1400, 96), TextAnchor.MiddleCenter, UITheme.Ink, true);
+        UIHelper.MakeText(r, "Sub", Subtitle(), 27, new Vector2(0.5f, 1f), new Vector2(0, -198),
+            new Vector2(1200, 40), TextAnchor.MiddleCenter, UITheme.Muted);
 
         var names = Names(); var subs = Subs(); var cols = Colors(); var sprites = SpriteNames();
         int n = names.Length;
-        float cw = 360f, ch = 520f, gap = 40f;
+        float cw = 372f, ch = 540f, gap = 44f;
         for (int i = 0; i < n; i++)
         {
             float x = (i - (n - 1) / 2f) * (cw + gap);
-            var card = UIHelper.MakeButton(r, "Card_" + i, "", new Vector2(0.5f, 0.5f), new Vector2(x, -10), new Vector2(cw, ch), new Color(0.16f, 0.2f, 0.3f));
-            var pic = UIHelper.MakeImage(card.transform, "Pic", cols[i], Vector2.zero, Vector2.one);
-            pic.rectTransform.offsetMin = new Vector2(14, 174);
-            pic.rectTransform.offsetMax = new Vector2(-14, -14);
-            pic.raycastTarget = false;
-            UIHelper.MakeText(pic.transform, "Hint", "(Thay bằng ảnh thật)\nResources/" + Folder() + "/" + sprites[i], 20,
-                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(cw - 40, 80), TextAnchor.MiddleCenter, new Color(1, 1, 1, 0.75f));
-            UIHelper.MakeText(card.transform, "Name", names[i], 40, new Vector2(0.5f, 0f), new Vector2(0, 105), new Vector2(cw - 20, 56));
-            UIHelper.MakeText(card.transform, "Sub", subs[i], 24, new Vector2(0.5f, 0f), new Vector2(0, 52), new Vector2(cw - 20, 40), TextAnchor.MiddleCenter, new Color(0.75f, 0.8f, 0.9f));
+
+            UIHelper.MakePanelAt(r, "CardShadow_" + i, new Color(0f, 0f, 0f, 0.45f), new Vector2(0.5f, 0.5f),
+                new Vector2(x, -40), new Vector2(cw, ch), 32);
+            var card = UIHelper.MakePillButton(r, "Card_" + i, "", new Vector2(0.5f, 0.5f), new Vector2(x, -34),
+                new Vector2(cw, ch), UITheme.Card, UITheme.Ink);
+            card.GetComponent<Image>().raycastTarget = true;
+            cardButtons.Add(card);
+
+            // Ảnh minh hoạ bo góc
+            var pic = UIHelper.MakePanelAt(card.transform, "Pic", cols[i], new Vector2(0.5f, 1f), new Vector2(0, -18),
+                new Vector2(cw - 32, 320), 26);
+
+            var sp = Resources.Load<Sprite>(Folder() + "/" + sprites[i]);
+            if (sp == null)
+            {
+                var tex = Resources.Load<Texture2D>(Folder() + "/" + sprites[i]);
+                if (tex != null)
+                    sp = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
+            }
+            if (sp != null)
+            {
+                var img = UIHelper.MakeSpriteImage(pic.transform, "Photo", sp, new Vector2(0.5f, 0.5f), Vector2.zero,
+                    new Vector2(cw - 32, 320));
+                img.preserveAspect = true;
+            }
+            else
+            {
+                UIHelper.MakeText(pic.transform, "Hint", "(Thêm ảnh vào\nResources/" + Folder() + ")", 20,
+                    new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(cw - 60, 80), TextAnchor.MiddleCenter,
+                    new Color(1f, 1f, 1f, 0.9f));
+            }
+
+            UIHelper.MakeText(card.transform, "Name", names[i], 38, new Vector2(0.5f, 0f), new Vector2(0, 132),
+                new Vector2(cw - 24, 52), TextAnchor.MiddleCenter, UITheme.Ink, true);
+            UIHelper.MakeText(card.transform, "Sub", subs[i], 23, new Vector2(0.5f, 0f), new Vector2(0, 90),
+                new Vector2(cw - 24, 36), TextAnchor.MiddleCenter, UITheme.Muted);
+            UIHelper.MakePanelAt(card.transform, "Dash", UITheme.Accent, new Vector2(0.5f, 0f), new Vector2(0, 62),
+                new Vector2(48, 6), 3);
+            UIHelper.MakeText(card.transform, "Action", "Nhấn để chọn", 20, new Vector2(0.5f, 0f), new Vector2(0, 30),
+                new Vector2(cw - 24, 30), TextAnchor.MiddleCenter, UITheme.Accent, true);
         }
-        UIHelper.MakeButton(r, "Btn_Back", "< Quay lại", new Vector2(0f, 0f), new Vector2(40, 40), new Vector2(260, 80), new Color(0.35f, 0.38f, 0.48f), 32);
+
+        backBtn = UIHelper.MakePillButton(r, "Btn_Back", "< Quay lại", new Vector2(0f, 1f), new Vector2(46, -46),
+            new Vector2(240, 68), UITheme.Soft, UITheme.Ink, 26, true);
+
+        UIHelper.MakeText(r, "Footer", "Esc để quay lại", 20, new Vector2(0.5f, 0f), new Vector2(0, 40),
+            new Vector2(600, 30), TextAnchor.MiddleCenter, new Color(0.45f, 0.50f, 0.60f));
     }
 
     void Start()
     {
-        if (GameObject.Find("Canvas") == null) Build();
-        var names = Names(); var sprites = SpriteNames();
-        for (int i = 0; i < names.Length; i++)
+        var old = GameObject.Find("Canvas");
+        if (old != null) Destroy(old);
+        Build();
+
+        var cam = Camera.main;
+        if (cam != null) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = UITheme.Bg; }
+
+        var names = Names();
+        for (int i = 0; i < cardButtons.Count && i < names.Length; i++)
         {
-            var go = GameObject.Find("Card_" + i);
-            if (go == null) continue;
             int idx = i;
-            go.GetComponent<Button>().onClick.AddListener(() => Select(idx));
-            // Nếu có ảnh thật trong Resources thì hiển thị thay cho ô màu
-            var sp = Resources.Load<Sprite>(Folder() + "/" + sprites[i]);
-            var pic = go.transform.Find("Pic");
-            if (sp != null && pic != null)
-            {
-                var img = pic.GetComponent<Image>();
-                img.sprite = sp; img.color = Color.white; img.preserveAspect = true;
-                var hint = pic.Find("Hint");
-                if (hint != null) hint.gameObject.SetActive(false);
-            }
+            cardButtons[i].onClick.AddListener(() => Select(idx));
         }
-        var back = GameObject.Find("Btn_Back");
-        if (back != null) back.GetComponent<Button>().onClick.AddListener(() => SceneManager.LoadScene(PrevScene()));
+        if (backBtn != null) backBtn.onClick.AddListener(() => SceneManager.LoadScene(PrevScene()));
+    }
+
+    void Update()
+    {
+        if (InputHelper.EscPressed()) SceneManager.LoadScene(PrevScene());
     }
 
     void Select(int index)

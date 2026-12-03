@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -9,8 +9,9 @@ public class RaceManager : MonoBehaviour
 {
     CarController player;
     readonly List<CarController> all = new List<CarController>();
-    Text hudCar, hudDriver, hudTerrain, hudSpeed, hudTime, hudRank, hudMsg, hudNitroLabel;
-    RectTransform nitroFill;
+    Text hudCar, hudDriver, hudTerrain, hudSpeed, hudTime, hudRank, hudMsg;
+    RectTransform nitroFill, progressFill;
+    RaceMinimap minimap;
     float raceTime;
     bool running, ended;
 
@@ -25,6 +26,8 @@ public class RaceManager : MonoBehaviour
         all.Add(player);
         all.Add(SpawnCar((GameData.SelectedCar + 1) % 3, (GameData.SelectedDriver + 1) % 3, -4.5f, false, "Đối thủ 1", 0.82f));
         all.Add(SpawnCar((GameData.SelectedCar + 2) % 3, (GameData.SelectedDriver + 2) % 3, 4.5f, false, "Đối thủ 2", 0.74f));
+        all.Add(SpawnCar((GameData.SelectedCar + 1) % 3, (GameData.SelectedDriver + 2) % 3, -9f, false, "Đối thủ 3", 0.90f));
+        all.Add(SpawnCar((GameData.SelectedCar + 2) % 3, (GameData.SelectedDriver + 1) % 3, 9f, false, "Đối thủ 4", 0.68f));
         foreach (var c in all) c.raceActive = false;
 
         SetupCamera();
@@ -58,6 +61,7 @@ public class RaceManager : MonoBehaviour
         }
         cam.clearFlags = CameraClearFlags.Skybox;
         cam.farClipPlane = 1500f;
+        cam.fieldOfView = 62f;
         var follow = cam.GetComponent<CameraFollow>();
         if (follow == null) follow = cam.gameObject.AddComponent<CameraFollow>();
         follow.target = player.transform;
@@ -111,24 +115,81 @@ public class RaceManager : MonoBehaviour
     void BuildHud()
     {
         var r = UIHelper.CreateCanvas().transform;
-        var L = TextAnchor.UpperLeft;
-        hudCar = UIHelper.MakeText(r, "HUD_Car", "", 36, new Vector2(0, 1), new Vector2(30, -25), new Vector2(700, 50), L);
-        hudDriver = UIHelper.MakeText(r, "HUD_Driver", "", 28, new Vector2(0, 1), new Vector2(30, -75), new Vector2(700, 40), L, new Color(0.85f, 0.9f, 1f));
-        hudTerrain = UIHelper.MakeText(r, "HUD_Terrain", "", 28, new Vector2(0, 1), new Vector2(30, -112), new Vector2(700, 40), L, new Color(0.85f, 0.9f, 1f));
-        hudTime = UIHelper.MakeText(r, "HUD_Time", "", 48, new Vector2(0.5f, 1), new Vector2(0, -25), new Vector2(700, 60));
-        hudRank = UIHelper.MakeText(r, "HUD_Rank", "", 44, new Vector2(1, 1), new Vector2(-30, -25), new Vector2(500, 60), TextAnchor.UpperRight, new Color(1f, 0.85f, 0.3f));
-        hudSpeed = UIHelper.MakeText(r, "HUD_Speed", "", 54, new Vector2(1, 0), new Vector2(-30, 40), new Vector2(700, 80), TextAnchor.LowerRight);
-        hudMsg = UIHelper.MakeText(r, "HUD_Message", "", 110, new Vector2(0.5f, 0.5f), new Vector2(0, 120), new Vector2(1600, 160), TextAnchor.MiddleCenter, new Color(1f, 0.9f, 0.3f));
-        UIHelper.MakeText(r, "HUD_Help", "W/S: tiến/lùi  A/D: lái  Space: phanh  Shift: Nitro  R: dựng xe  Esc: menu", 22,
-            new Vector2(0, 0), new Vector2(30, 25), new Vector2(1200, 34), L, new Color(1, 1, 1, 0.7f));
 
-        var bg = UIHelper.MakeImage(r, "NitroBG", new Color(0, 0, 0, 0.6f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f));
-        bg.rectTransform.pivot = new Vector2(0.5f, 0f);
-        bg.rectTransform.anchoredPosition = new Vector2(0, 40);
-        bg.rectTransform.sizeDelta = new Vector2(520, 28);
-        var fill = UIHelper.MakeImage(bg.transform, "NitroFill", new Color(1f, 0.55f, 0.1f), Vector2.zero, Vector2.one);
-        nitroFill = fill.rectTransform;
-        hudNitroLabel = UIHelper.MakeText(r, "NitroLabel", "NITRO (Shift)", 24, new Vector2(0.5f, 0f), new Vector2(0, 74), new Vector2(400, 34));
+        // Thẻ thông tin xe / tay đua / địa hình
+        var info = UIHelper.MakePanelAt(r, "HUD_InfoCard", new Color(0.045f, 0.052f, 0.066f, 0.85f), new Vector2(0f, 1f),
+            new Vector2(30, -30), new Vector2(430, 156), 28);
+        hudCar = UIHelper.MakeText(info.transform, "HUD_Car", "", 32, new Vector2(0f, 1f), new Vector2(24, -16),
+            new Vector2(382, 40), TextAnchor.UpperLeft, UITheme.Ink, true);
+        hudDriver = UIHelper.MakeText(info.transform, "HUD_Driver", "", 23, new Vector2(0f, 1f), new Vector2(24, -60),
+            new Vector2(382, 30), TextAnchor.UpperLeft, UITheme.Muted);
+        hudTerrain = UIHelper.MakeText(info.transform, "HUD_Terrain", "", 23, new Vector2(0f, 1f), new Vector2(24, -96),
+            new Vector2(382, 30), TextAnchor.UpperLeft, UITheme.Muted);
+        UIHelper.MakePanelAt(info.transform, "InfoAccent", UITheme.Accent, new Vector2(0f, 0.5f), new Vector2(0, 0),
+            new Vector2(6, 96), 3);
+
+        // Đồng hồ giữa trên
+        var timeCard = UIHelper.MakePanelAt(r, "HUD_TimeCard", new Color(0.045f, 0.052f, 0.066f, 0.85f), new Vector2(0.5f, 1f),
+            new Vector2(0, -30), new Vector2(320, 76), 30);
+        UIHelper.MakeText(timeCard.transform, "Label", "THỜI GIAN", 16, new Vector2(0.5f, 1f), new Vector2(0, -14),
+            new Vector2(300, 20), TextAnchor.MiddleCenter, UITheme.Muted, true);
+        hudTime = UIHelper.MakeText(timeCard.transform, "HUD_Time", "00:00.0", 36, new Vector2(0.5f, 0f), new Vector2(0, 12),
+            new Vector2(300, 44), TextAnchor.MiddleCenter, UITheme.Ink, true);
+
+        // Thanh tiến độ đường đua
+        var progBg = UIHelper.MakePanelAt(r, "HUD_Progress", new Color(0.045f, 0.052f, 0.066f, 0.82f), new Vector2(0.5f, 1f),
+            new Vector2(0, -118), new Vector2(360, 14), 7);
+        var pf = UIHelper.MakePanel(progBg.transform, "Fill", UITheme.Accent, Vector2.zero, Vector2.one, 7);
+        progressFill = pf.rectTransform;
+        progressFill.pivot = new Vector2(0f, 0.5f);
+        progressFill.anchorMin = new Vector2(0f, 0f);
+        progressFill.anchorMax = new Vector2(0f, 1f);
+        progressFill.offsetMin = Vector2.zero;
+        progressFill.offsetMax = Vector2.zero;
+        UIHelper.MakeText(r, "HUD_StartTag", "XUẤT PHÁT", 15, new Vector2(0.5f, 1f), new Vector2(-142, -142),
+            new Vector2(160, 20), TextAnchor.MiddleCenter, new Color(0.45f, 0.50f, 0.60f));
+        UIHelper.MakeText(r, "HUD_FinishTag", "ĐÍCH", 15, new Vector2(0.5f, 1f), new Vector2(170, -142),
+            new Vector2(160, 20), TextAnchor.MiddleCenter, new Color(0.45f, 0.50f, 0.60f));
+
+        // Hạng
+        var rankCard = UIHelper.MakePanelAt(r, "HUD_RankCard", new Color(0.045f, 0.052f, 0.066f, 0.85f), new Vector2(1f, 1f),
+            new Vector2(-30, -30), new Vector2(272, 76), 30);
+        hudRank = UIHelper.MakeText(rankCard.transform, "HUD_Rank", "HẠNG 1/3", 30, new Vector2(0.5f, 0.5f),
+            Vector2.zero, new Vector2(250, 40), TextAnchor.MiddleCenter, UITheme.AccentDark, true);
+
+        // Bản đồ nhỏ
+        minimap = RaceMinimap.Create(r, all);
+
+        // Đồng hồ tốc độ
+        var speedCard = UIHelper.MakePanelAt(r, "HUD_SpeedCard", new Color(0.045f, 0.052f, 0.066f, 0.85f), new Vector2(1f, 0f),
+            new Vector2(-30, 30), new Vector2(380, 152), 32);
+        UIHelper.MakeText(speedCard.transform, "Label", "TỐC ĐỘ", 17, new Vector2(0.5f, 1f), new Vector2(0, -20),
+            new Vector2(340, 22), TextAnchor.MiddleCenter, UITheme.Muted, true);
+        hudSpeed = UIHelper.MakeText(speedCard.transform, "HUD_Speed", "0 km/h", 58, new Vector2(0.5f, 0f),
+            new Vector2(0, 26), new Vector2(360, 70), TextAnchor.MiddleCenter, UITheme.Ink, true);
+
+        // Nitro
+        var nitroBg = UIHelper.MakePanelAt(r, "NitroBG", new Color(1f, 1f, 1f, 0.16f), new Vector2(0.5f, 0f),
+            new Vector2(0, 44), new Vector2(520, 26), 13);
+        var nf = UIHelper.MakePanel(nitroBg.transform, "NitroFill", UITheme.Accent, Vector2.zero, Vector2.one, 13);
+        nitroFill = nf.rectTransform;
+        nitroFill.pivot = new Vector2(0f, 0.5f);
+        nitroFill.anchorMin = new Vector2(0f, 0f);
+        nitroFill.anchorMax = new Vector2(1f, 1f);
+        nitroFill.offsetMin = Vector2.zero;
+        nitroFill.offsetMax = Vector2.zero;
+        UIHelper.MakeText(r, "NitroLabel", "NITRO  (Shift)", 18, new Vector2(0.5f, 0f), new Vector2(0, 86),
+            new Vector2(400, 26), TextAnchor.MiddleCenter, new Color(0.55f, 0.60f, 0.70f), true);
+
+        // Gợi ý điều khiển
+        var helpBar = UIHelper.MakePanelAt(r, "HUD_HelpBar", new Color(0.045f, 0.052f, 0.066f, 0.82f), new Vector2(0f, 0f),
+            new Vector2(30, 30), new Vector2(760, 52), 26);
+        UIHelper.MakeText(helpBar.transform, "HUD_Help", "W/S tiến/lùi   A/D lái   Space phanh   Shift nitro   R dựng xe   Esc menu", 19,
+            new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(730, 28), TextAnchor.MiddleCenter, UITheme.Muted);
+
+        // Thông báo lớn giữa màn hình
+        hudMsg = UIHelper.MakeText(r, "HUD_Message", "", 120, new Vector2(0.5f, 0.5f), new Vector2(0, 140),
+            new Vector2(1600, 170), TextAnchor.MiddleCenter, UITheme.AccentDark, true);
 
         hudCar.text = "Xe: " + GameData.CarName;
         hudDriver.text = "Tay đua: " + GameData.DriverName;
@@ -161,10 +222,13 @@ public class RaceManager : MonoBehaviour
         if (InputHelper.EscPressed()) { SceneManager.LoadScene(SceneNames.MenuChinh); return; }
         if (running && !ended) raceTime += Time.deltaTime;
 
-        hudSpeed.text = "Tốc độ: " + Mathf.RoundToInt(player.SpeedKmh) + " km/h";
-        hudTime.text = "Thời gian: " + GameData.FormatTime(raceTime);
-        hudRank.text = "Hạng: Top " + RankOf(player) + "/" + all.Count;
+        hudSpeed.text = Mathf.RoundToInt(player.SpeedKmh) + " km/h";
+        hudTime.text = GameData.FormatTime(raceTime);
+        hudRank.text = "HẠNG " + RankOf(player) + "/" + all.Count;
         nitroFill.anchorMax = new Vector2(Mathf.Clamp01(player.nitro / 100f), 1f);
+
+        float t = Mathf.InverseLerp(TerrainGenerator.StartZ, TerrainGenerator.FinishZ, player.transform.position.z);
+        progressFill.anchorMax = new Vector2(Mathf.Clamp01(t), 1f);
     }
 
     public void OnCarFinished(CarController car)

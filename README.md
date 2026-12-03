@@ -7,12 +7,13 @@ Game đua xe off-road 3D góc nhìn thứ ba, xây dựng trên **Unity 6000.6.7
 ## Chức năng chính
 
 - Luồng chơi khép kín 6 màn hình: Menu → Chọn xe → Chọn tay đua → Chọn địa hình → Đua → Kết quả.
+- Giao diện tối kiểu game đua xe hiện đại: thanh điều hướng trên, bảng cài đặt/điều khiển, tiêu đề lớn in nghiêng, nút CHƠI đỏ, thanh trạng thái dưới.
 - 3 mẫu xe (Jeep, Buggy, Monster Truck) với thông số và ngoại hình khác nhau.
 - 3 tay đua với màu áo riêng.
 - 4 loại địa hình: Sa mạc, Rừng, Đồi núi, Đồng băng — khác nhau về màu đất, sương mù, độ bám và đạo cụ.
 - Mô phỏng vật lý bằng Rigidbody + WheelCollider: tăng tốc, phanh, lái, nitro, chống lật, tự dựng xe.
-- 2 đối thủ AI bám tim đường, tự phục hồi khi kẹt hoặc lật.
-- HUD hiển thị tốc độ, thời gian, thứ hạng, thanh nitro; đếm ngược 3–2–1 trước khi xuất phát.
+- 5 xe trên đường đua (bạn + 4 đối thủ AI) bám tim đường, tự phục hồi khi kẹt hoặc lật.
+- Camera đua góc thấp bám sau xe, HUD tối hiển thị tốc độ, thời gian, thứ hạng, thanh nitro và bản đồ nhỏ (minimap) theo dõi vị trí các xe; đếm ngược 3–2–1 trước khi xuất phát.
 - Lưu lựa chọn và kết quả bằng PlayerPrefs.
 - Công cụ Editor tự sinh scene, render ảnh xem trước và đóng gói game.
 
@@ -36,7 +37,7 @@ Assets/
   Scenes/        6 scene từ 01_MenuChinh đến 06_KetQua
   Scripts/
     Core/        GameData, InputHelper, MatHelper
-    UI/          MenuController, SelectionMenu, ResultController, UIHelper
+    UI/          MenuController, SelectionMenu, ResultController, RaceMinimap, UIHelper
     Car/         CarController, CarFactory, CarMesh, AICarController, CameraFollow
     Race/        RaceManager, TerrainGenerator, FinishLine
     Audio/       AudioFactory
