@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 // Xe đối thủ do máy tính điều khiển: bám theo tim đường đua.
 [RequireComponent(typeof(CarController))]
@@ -38,7 +38,7 @@ public class AICarController : MonoBehaviour
     {
         stuckTimer = flipTimer = 0f;
         float z = transform.position.z + 3f;
-        Vector3 p = new Vector3(TerrainGenerator.CenterX(z) + laneOffset, TerrainGenerator.GroundY(TerrainGenerator.CenterX(z), z) + 1.5f, z);
+        Vector3 p = new Vector3(TerrainGenerator.CenterX(z) + laneOffset, TerrainGenerator.GroundY(TerrainGenerator.CenterX(z), z) + 0.8f, z);
         transform.SetPositionAndRotation(p, Quaternion.Euler(0f, TerrainGenerator.HeadingDeg(z), 0f));
         car.ResetMotion();
     }

@@ -1,6 +1,6 @@
 # Đua Xe Địa Hình 3D
 
-Game đua xe off-road 3D góc nhìn thứ ba, xây dựng trên **Unity 6000.6.7f1** (Built-in Render Pipeline) và **C#**. Toàn bộ địa hình, xe, tay đua, vật liệu và âm thanh đều được sinh bằng mã nguồn, không phụ thuộc tài nguyên 3D bên ngoài.
+Game đua xe 3D góc nhìn thứ ba trên đường đua nhựa, xây dựng trên **Unity 6000.6.7f1** (Built-in Render Pipeline) và **C#**. Toàn bộ đường đua, siêu xe, tay đua, vật liệu và âm thanh đều được sinh bằng mã nguồn, không phụ thuộc tài nguyên 3D bên ngoài.
 
 ![Logo](Logo/Logo.png)
 
@@ -8,12 +8,13 @@ Game đua xe off-road 3D góc nhìn thứ ba, xây dựng trên **Unity 6000.6.7
 
 - Luồng chơi khép kín 6 màn hình: Menu → Chọn xe → Chọn tay đua → Chọn địa hình → Đua → Kết quả.
 - Giao diện tối kiểu game đua xe hiện đại: thanh điều hướng trên, bảng cài đặt/điều khiển, tiêu đề lớn in nghiêng, nút CHƠI đỏ, thanh trạng thái dưới.
-- 3 mẫu xe (Jeep, Buggy, Monster Truck) với thông số và ngoại hình khác nhau.
+- 3 siêu xe (Lamborghini, Ferrari, Bugatti) với thân liền khối dạng nêm, khoang kính đen, vòm bánh gợ nổi, cánh gió sau, đèn LED đặc trưng từng hãng và vành đen.
 - 3 tay đua với màu áo riêng.
-- 4 loại địa hình: Sa mạc, Rừng, Đồi núi, Đồng băng — khác nhau về màu đất, sương mù, độ bám và đạo cụ.
+- 4 loại địa hình: Sa mạc, Rừng, Đồi núi, Mưa — khác nhau về màu đất, sương mù, độ bám và đạo cụ.
+- Trường đua nhựa asphalt với lề đỏ/trắng, vạch trắng, lan can kim loại, biển quảng cáo hai mặt, khán đài có khán giả, lốp bảo vệ và tuabin gió.
 - Mô phỏng vật lý bằng Rigidbody + WheelCollider: tăng tốc, phanh, lái, nitro, chống lật, tự dựng xe.
 - 5 xe trên đường đua (bạn + 4 đối thủ AI) bám tim đường, tự phục hồi khi kẹt hoặc lật.
-- Camera đua góc thấp bám sau xe, HUD tối hiển thị tốc độ, thời gian, thứ hạng, thanh nitro và bản đồ nhỏ (minimap) theo dõi vị trí các xe; đếm ngược 3–2–1 trước khi xuất phát.
+- Camera đua góc thấp bám sau xe, HUD tối hiển thị tốc độ, thời gian, thứ hạng, số vòng, thanh nitro và bản đồ nhỏ (minimap) theo dõi vị trí các xe; đếm ngược 3–2–1 trước khi xuất phát.
 - Lưu lựa chọn và kết quả bằng PlayerPrefs.
 - Công cụ Editor tự sinh scene, render ảnh xem trước và đóng gói game.
 

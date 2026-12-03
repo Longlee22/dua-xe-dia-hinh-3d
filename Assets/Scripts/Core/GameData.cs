@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public static class SceneNames
 {
@@ -13,14 +13,14 @@ public static class SceneNames
 // Lưu / đọc dữ liệu bằng PlayerPrefs
 public static class GameData
 {
-    public static readonly string[] CarNames = { "Jeep", "Buggy", "Monster Truck" };
+    public static readonly string[] CarNames = { "Lamborghini", "Ferrari", "Bugatti" };
     public static readonly string[] DriverNames = { "Tay đua 1", "Tay đua 2", "Tay đua 3" };
-    public static readonly string[] TerrainNames = { "Sa mạc", "Rừng", "Đồi núi", "Đường bùn" };
-    public static readonly float[] TerrainGrip = { 0.9f, 1.0f, 1.1f, 0.6f };
+    public static readonly string[] TerrainNames = { "Sa mạc", "Rừng", "Đồi núi", "Mưa" };
+    public static readonly float[] TerrainGrip = { 1.10f, 1.15f, 1.08f, 0.92f };
     public static readonly Color[] DustColors =
     {
-        new Color(0.85f, 0.72f, 0.45f, 0.55f), new Color(0.45f, 0.40f, 0.30f, 0.45f),
-        new Color(0.62f, 0.60f, 0.57f, 0.50f), new Color(0.35f, 0.25f, 0.15f, 0.60f)
+        new Color(0.72f, 0.72f, 0.74f, 0.30f), new Color(0.66f, 0.70f, 0.66f, 0.28f),
+        new Color(0.70f, 0.69f, 0.66f, 0.30f), new Color(0.60f, 0.64f, 0.66f, 0.32f)
     };
 
     const string KCar = "SelectedCar", KDriver = "SelectedDriver", KTerrain = "SelectedTerrain";

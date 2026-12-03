@@ -68,11 +68,11 @@ public class RaceMinimap : MonoBehaviour
             wrapMode = TextureWrapMode.Clamp
         };
         var px = new Color32[w * h];
-        Color32 bg = new Color32(17, 20, 27, 255);
+        Color32 bg = new Color32(26, 54, 30, 255);
         for (int i = 0; i < px.Length; i++) px[i] = bg;
 
-        Color32 edge = new Color32(44, 50, 64, 255);
-        Color32 road = new Color32(78, 86, 105, 255);
+        Color32 edge = new Color32(58, 60, 64, 255);
+        Color32 road = new Color32(70, 72, 78, 255);
         for (int y = 0; y < h; y++)
         {
             float z = y / (h - 1f) * TerrainGenerator.SizeZ;

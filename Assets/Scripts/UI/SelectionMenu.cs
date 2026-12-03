@@ -20,9 +20,9 @@ public class SelectionMenu : MonoBehaviour
     {
         switch (kind)
         {
-            case Kind.Xe: return new[] { "Cân bằng, bền bỉ", "Nhẹ, nhanh, linh hoạt", "Nặng, khỏe, bánh lớn" };
+            case Kind.Xe: return new[] { "V12 - Siêu xe nước Ý", "Ngựa chồm - Tốc độ", "Siêu xe Pháp - W16" };
             case Kind.NhanVat: return new[] { "Màu xanh dương", "Màu vàng", "Màu hồng" };
-            default: return new[] { "Cát trơn, bụi nhiều", "Cây dày, sương mù", "Đá, đồi cao", "Bùn rất trơn" };
+            default: return new[] { "Nhựa giữa sa mạc", "Nhựa xuyên rừng", "Nhựa trên đồi núi", "Nhựa ướt, trơn" };
         }
     }
     // Tên file ảnh đặt trong Assets/Resources/Images/<Folder>/
@@ -30,7 +30,7 @@ public class SelectionMenu : MonoBehaviour
     {
         switch (kind)
         {
-            case Kind.Xe: return new[] { "Jeep", "Buggy", "MonsterTruck" };
+            case Kind.Xe: return new[] { "Lamborghini", "Ferrari", "Bugatti" };
             case Kind.NhanVat: return new[] { "Driver1", "Driver2", "Driver3" };
             default: return new[] { "Desert", "Forest", "Hills", "Mud" };
         }
@@ -53,7 +53,7 @@ public class SelectionMenu : MonoBehaviour
     {
         switch (kind)
         {
-            case Kind.Xe: return new[] { new Color(0.62f, 0.72f, 0.52f), new Color(0.96f, 0.72f, 0.44f), new Color(0.90f, 0.55f, 0.50f) };
+            case Kind.Xe: return new[] { new Color(0.97f, 0.74f, 0.05f), new Color(0.86f, 0.04f, 0.04f), new Color(0.97f, 0.66f, 0.04f) };
             case Kind.NhanVat: return new[] { new Color(0.55f, 0.72f, 0.94f), new Color(0.98f, 0.86f, 0.50f), new Color(0.97f, 0.66f, 0.82f) };
             default: return new[] { new Color(0.95f, 0.85f, 0.64f), new Color(0.62f, 0.79f, 0.58f), new Color(0.74f, 0.74f, 0.78f), new Color(0.60f, 0.48f, 0.36f) };
         }

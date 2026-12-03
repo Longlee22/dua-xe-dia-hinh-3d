@@ -14,13 +14,14 @@ public class MenuController : MonoBehaviour
         var canvas = UIHelper.CreateCanvas();
         var r = canvas.transform;
         var icon = UIHelper.LoadSprite("Images/Icon");
+        var hero = UIHelper.LoadSprite("Images/Cars/Lamborghini");
 
         UIHelper.MakeImage(r, "Background", UITheme.Bg, Vector2.zero, Vector2.one);
         UIHelper.MakeGlow(r, "GlowA", new Color(0.88f, 0.14f, 0.12f, 0.22f), new Vector2(0.68f, 0.46f), Vector2.zero, 1400);
         UIHelper.MakeGlow(r, "GlowB", new Color(0.14f, 0.22f, 0.42f, 0.35f), new Vector2(0.16f, 0.14f), Vector2.zero, 1300);
 
-        if (icon != null)
-            UIHelper.MakeSpriteImage(r, "Hero", icon, new Vector2(0.5f, 0.5f), new Vector2(430, 40), new Vector2(500, 500));
+        if (hero != null)
+            UIHelper.MakeSpriteImage(r, "Hero", hero, new Vector2(0.5f, 0.5f), new Vector2(430, 40), new Vector2(560, 560));
 
         // ---------- Thanh điều hướng trên ----------
         var top = UIHelper.MakePanelAt(r, "TopBar", new Color(0.052f, 0.060f, 0.076f, 0.99f),
@@ -76,7 +77,7 @@ public class MenuController : MonoBehaviour
             new Vector2(1300, 110), TextAnchor.MiddleLeft, UITheme.Ink, true);
         title.fontStyle = FontStyle.BoldAndItalic;
 
-        var sub = UIHelper.MakeText(r, "Subtitle", "OFF-ROAD RACING", 22, new Vector2(0f, 0f), new Vector2(66, 112),
+        var sub = UIHelper.MakeText(r, "Subtitle", "SUPERCAR CIRCUIT", 22, new Vector2(0f, 0f), new Vector2(66, 112),
             new Vector2(700, 30), TextAnchor.MiddleLeft, UITheme.Accent, true);
         sub.fontStyle = FontStyle.BoldAndItalic;
 

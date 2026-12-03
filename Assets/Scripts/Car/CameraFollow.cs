@@ -4,8 +4,8 @@
 public class CameraFollow : MonoBehaviour
 {
     public Transform target;
-    public Vector3 offset = new Vector3(0f, 2.4f, -6.5f);
-    public float posSmooth = 6f, rotSmooth = 8f, lookHeight = 1.0f;
+    public Vector3 offset = new Vector3(0f, 1.95f, -6.2f);
+    public float posSmooth = 6f, rotSmooth = 8f, lookHeight = 0.75f;
 
     public void Snap()
     {

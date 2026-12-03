@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+﻿#if UNITY_EDITOR
 using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -49,11 +49,11 @@ public static class PreviewRenderer
             sun = g.AddComponent<Light>();
             sun.type = LightType.Directional;
         }
-        sun.transform.rotation = Quaternion.Euler(42f, -35f, 0f);
-        sun.intensity = 1.25f;
+        sun.transform.rotation = Quaternion.Euler(50f, -38f, 0f);
+        sun.intensity = 1.35f;
         sun.color = new Color(1f, 0.96f, 0.90f);
         sun.shadows = LightShadows.Soft;
-        sun.shadowStrength = 0.85f;
+        sun.shadowStrength = 0.55f;
 
         var fill = new GameObject("Fill").AddComponent<Light>();
         fill.type = LightType.Directional;
@@ -99,18 +99,18 @@ public static class PreviewRenderer
         cam.clearFlags = CameraClearFlags.SolidColor;
         cam.backgroundColor = new Color(0.07f, 0.09f, 0.15f);
 
-        string[] names = { "Jeep", "Buggy", "MonsterTruck" };
-        float[] radius = { 0.40f, 0.35f, 0.70f };
-        float[] dist = { 6.4f, 5.6f, 7.8f };
+        string[] names = { "Lamborghini", "Ferrari", "Bugatti" };
+        float[] radius = { 0.36f, 0.36f, 0.37f };
+        float[] dist = { 9.8f, 9.8f, 10.0f };
 
         for (int i = 0; i < 3; i++)
         {
             var ground = Ground(new Vector3(0f, -radius[i] - 0.01f, 0f));
             var car = CarFactory.Create(i, 0, false, 0, Vector3.zero, Quaternion.Euler(0f, -28f, 0f), "Preview");
 
-            Vector3 look = new Vector3(0f, radius[i] * 1.6f + 0.25f, 0f);
-            Vector3 dir = new Vector3(0.95f, 0.42f, 1.0f).normalized;
-            cam.fieldOfView = 38f;
+            Vector3 look = new Vector3(0f, 0.30f, 0f);
+            Vector3 dir = new Vector3(1.05f, 0.42f, 1.20f).normalized;
+            cam.fieldOfView = 34f;
             cam.transform.position = look + dir * dist[i];
             cam.transform.LookAt(look);
 

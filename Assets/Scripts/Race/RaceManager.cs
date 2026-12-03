@@ -24,10 +24,10 @@ public class RaceManager : MonoBehaviour
         float z0 = TerrainGenerator.StartZ;
         player = SpawnCar(GameData.SelectedCar, GameData.SelectedDriver, 0f, true, "Bạn", 1f);
         all.Add(player);
-        all.Add(SpawnCar((GameData.SelectedCar + 1) % 3, (GameData.SelectedDriver + 1) % 3, -4.5f, false, "Đối thủ 1", 0.82f));
-        all.Add(SpawnCar((GameData.SelectedCar + 2) % 3, (GameData.SelectedDriver + 2) % 3, 4.5f, false, "Đối thủ 2", 0.74f));
-        all.Add(SpawnCar((GameData.SelectedCar + 1) % 3, (GameData.SelectedDriver + 2) % 3, -9f, false, "Đối thủ 3", 0.90f));
-        all.Add(SpawnCar((GameData.SelectedCar + 2) % 3, (GameData.SelectedDriver + 1) % 3, 9f, false, "Đối thủ 4", 0.68f));
+        all.Add(SpawnCar((GameData.SelectedCar + 1) % 3, (GameData.SelectedDriver + 1) % 3, -3.6f, false, "Đối thủ 1", 0.82f));
+        all.Add(SpawnCar((GameData.SelectedCar + 2) % 3, (GameData.SelectedDriver + 2) % 3, 3.6f, false, "Đối thủ 2", 0.74f));
+        all.Add(SpawnCar((GameData.SelectedCar + 1) % 3, (GameData.SelectedDriver + 2) % 3, -7.0f, false, "Đối thủ 3", 0.90f));
+        all.Add(SpawnCar((GameData.SelectedCar + 2) % 3, (GameData.SelectedDriver + 1) % 3, 7.0f, false, "Đối thủ 4", 0.68f));
         foreach (var c in all) c.raceActive = false;
 
         SetupCamera();
@@ -41,7 +41,7 @@ public class RaceManager : MonoBehaviour
     {
         float z = TerrainGenerator.StartZ;
         float x = TerrainGenerator.CenterX(z) + xOff;
-        Vector3 pos = new Vector3(x, TerrainGenerator.GroundY(x, z) + 1.6f, z);
+        Vector3 pos = new Vector3(x, TerrainGenerator.GroundY(x, z) + 0.85f, z);
         var car = CarFactory.Create(type, driver, isPlayer, GameData.SelectedTerrain, pos, Quaternion.Euler(0f, TerrainGenerator.HeadingDeg(z), 0f), racerName);
         if (!isPlayer)
         {
@@ -61,7 +61,7 @@ public class RaceManager : MonoBehaviour
         }
         cam.clearFlags = CameraClearFlags.Skybox;
         cam.farClipPlane = 1500f;
-        cam.fieldOfView = 62f;
+        cam.fieldOfView = 60f;
         var follow = cam.GetComponent<CameraFollow>();
         if (follow == null) follow = cam.gameObject.AddComponent<CameraFollow>();
         follow.target = player.transform;
@@ -153,9 +153,11 @@ public class RaceManager : MonoBehaviour
 
         // Hạng
         var rankCard = UIHelper.MakePanelAt(r, "HUD_RankCard", new Color(0.045f, 0.052f, 0.066f, 0.85f), new Vector2(1f, 1f),
-            new Vector2(-30, -30), new Vector2(272, 76), 30);
-        hudRank = UIHelper.MakeText(rankCard.transform, "HUD_Rank", "HẠNG 1/3", 30, new Vector2(0.5f, 0.5f),
-            Vector2.zero, new Vector2(250, 40), TextAnchor.MiddleCenter, UITheme.AccentDark, true);
+            new Vector2(-30, -30), new Vector2(272, 96), 30);
+        hudRank = UIHelper.MakeText(rankCard.transform, "HUD_Rank", "HẠNG 1/5", 30, new Vector2(0.5f, 0.5f),
+            new Vector2(0, 14), new Vector2(250, 40), TextAnchor.MiddleCenter, UITheme.AccentDark, true);
+        UIHelper.MakeText(rankCard.transform, "HUD_Lap", "VÒNG 1/1", 17, new Vector2(0.5f, 0.5f),
+            new Vector2(0, -26), new Vector2(250, 24), TextAnchor.MiddleCenter, UITheme.Muted, true);
 
         // Bản đồ nhỏ
         minimap = RaceMinimap.Create(r, all);

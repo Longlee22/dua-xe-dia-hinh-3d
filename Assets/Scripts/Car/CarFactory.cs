@@ -1,3 +1,4 @@
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 // Dựng xe 3D chi tiết bằng mesh sinh tự động: thân bo cạnh, kính, khung ống, lốp gai, vành nan hoa...
@@ -12,9 +13,9 @@ public static class CarFactory
 
     static readonly Spec[] specs =
     {
-        new Spec{ name="Jeep",          body=new Vector3(1.8f,0.8f,3.6f), radius=0.40f, width=0.30f, clearance=0.35f, mass=1400f, torque=700f,  steer=32f, maxKmh=90f,  color=new Color(0.30f,0.40f,0.22f), rimColor=new Color(0.82f,0.83f,0.86f), cabin=true  },
-        new Spec{ name="Buggy",         body=new Vector3(1.6f,0.5f,3.0f), radius=0.35f, width=0.28f, clearance=0.30f, mass=900f,  torque=520f,  steer=36f, maxKmh=110f, color=new Color(0.95f,0.45f,0.06f), rimColor=new Color(0.35f,0.36f,0.40f), cabin=false },
-        new Spec{ name="Monster Truck", body=new Vector3(2.2f,1.1f,4.0f), radius=0.70f, width=0.55f, clearance=0.80f, mass=2200f, torque=1200f, steer=28f, maxKmh=80f,  color=new Color(0.72f,0.10f,0.10f), rimColor=new Color(0.88f,0.89f,0.92f), cabin=true  },
+        new Spec{ name="Lamborghini",   body=new Vector3(1.98f,0.52f,4.35f), radius=0.36f, width=0.34f, clearance=0.10f, mass=1450f, torque=1600f, steer=30f, maxKmh=215f, color=new Color(0.97f,0.74f,0.05f), rimColor=new Color(0.10f,0.10f,0.11f), cabin=true },
+        new Spec{ name="Ferrari",       body=new Vector3(1.96f,0.50f,4.30f), radius=0.36f, width=0.34f, clearance=0.10f, mass=1420f, torque=1550f, steer=31f, maxKmh=220f, color=new Color(0.86f,0.04f,0.04f), rimColor=new Color(0.10f,0.10f,0.11f), cabin=true },
+        new Spec{ name="Bugatti",       body=new Vector3(2.02f,0.54f,4.45f), radius=0.37f, width=0.35f, clearance=0.10f, mass=1580f, torque=1750f, steer=29f, maxKmh=235f, color=new Color(0.97f,0.66f,0.04f), rimColor=new Color(0.10f,0.10f,0.11f), cabin=true },
     };
     static readonly Color[] driverColors = { new Color(0.15f,0.35f,0.85f), new Color(0.95f,0.78f,0.10f), new Color(0.90f,0.25f,0.55f) };
 
@@ -81,6 +82,58 @@ public static class CarFactory
         return softCircle;
     }
 
+    // Thân xe dạng "loft": nối các mặt cắt bo tròn dọc theo chiều dài xe.
+    // Mỗi dòng: z, nửa chiều rộng, đáy, đỉnh, độ vuông (0.6 = bo nhiều, 1 = tròn).
+    static Mesh Loft(float[,] st, int seg)
+    {
+        int rows = st.GetLength(0);
+        var verts = new Vector3[rows * seg + 2];
+        var tris = new int[(rows - 1) * seg * 6 + seg * 6];
+        int ti = 0;
+        for (int i = 0; i < rows; i++)
+        {
+            float z = st[i, 0], w = st[i, 1], b = st[i, 2], t = st[i, 3], p = st[i, 4];
+            float cy = (b + t) * 0.5f, h = (t - b) * 0.5f;
+            for (int k = 0; k < seg; k++)
+            {
+                float a = Mathf.PI * 2f * k / seg;
+                float cs = Mathf.Cos(a), sn = Mathf.Sin(a);
+                float x = w * Mathf.Sign(cs) * Mathf.Pow(Mathf.Abs(cs), p);
+                float y = cy + h * Mathf.Sign(sn) * Mathf.Pow(Mathf.Abs(sn), p);
+                verts[i * seg + k] = new Vector3(x, y, z);
+            }
+        }
+        for (int i = 0; i < rows - 1; i++)
+            for (int k = 0; k < seg; k++)
+            {
+                int k2 = (k + 1) % seg;
+                int a = i * seg + k, b2 = i * seg + k2, c = (i + 1) * seg + k, d = (i + 1) * seg + k2;
+                tris[ti++] = a; tris[ti++] = b2; tris[ti++] = c;
+                tris[ti++] = b2; tris[ti++] = d; tris[ti++] = c;
+            }
+        int c0 = rows * seg;
+        verts[c0] = new Vector3(0f, (st[0, 2] + st[0, 3]) * 0.5f, st[0, 0]);
+        int last = (rows - 1) * seg;
+        for (int k = 0; k < seg; k++)
+        {
+            int k2 = (k + 1) % seg;
+            tris[ti++] = c0; tris[ti++] = k2; tris[ti++] = k;
+        }
+        int c1 = c0 + 1;
+        verts[c1] = new Vector3(0f, (st[rows - 1, 2] + st[rows - 1, 3]) * 0.5f, st[rows - 1, 0]);
+        for (int k = 0; k < seg; k++)
+        {
+            int k2 = (k + 1) % seg;
+            tris[ti++] = c1; tris[ti++] = last + k; tris[ti++] = last + k2;
+        }
+        var m = new Mesh();
+        m.SetVertices(verts);
+        m.SetTriangles(tris, 0);
+        m.RecalculateNormals();
+        m.RecalculateBounds();
+        return m;
+    }
+
     // ---------- Tạo xe ----------
     public static CarController Create(int type, int driver, bool isPlayer, int terrain, Vector3 pos, Quaternion rot, string racerName)
     {
@@ -108,9 +161,9 @@ public static class CarFactory
 
         switch (type)
         {
-            case 0: BuildJeep(v, s, driver); break;
-            case 1: BuildBuggy(v, s, driver); break;
-            default: BuildMonster(v, s, driver); break;
+            case 0: BuildSupercar(v, s, driver, 0); break;
+            case 1: BuildSupercar(v, s, driver, 1); break;
+            default: BuildSupercar(v, s, driver, 2); break;
         }
 
         // Bánh xe: FL, FR, RL, RR
@@ -130,8 +183,8 @@ public static class CarFactory
             var holder = new GameObject("Wheel_" + i);
             holder.transform.SetParent(root.transform, false);
             holder.transform.localPosition = wp[i];
-            float width = s.width * (type == 1 && i >= 2 ? 1.12f : 1f);
-            BuildWheel(holder.transform, s.radius, width, i % 2 == 0 ? -1 : 1, s.rimColor, type == 2);
+            float width = s.width;
+            BuildWheel(holder.transform, s.radius, width, i % 2 == 0 ? -1 : 1, s.rimColor, false);
             car.wheelMeshes[i] = holder.transform;
         }
 
@@ -155,9 +208,9 @@ public static class CarFactory
         ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         var main = ps.main;
         main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.startLifetime = 1.3f;
-        main.startSpeed = new ParticleSystem.MinMaxCurve(1f, 2.5f);
-        main.startSize = new ParticleSystem.MinMaxCurve(0.8f, 2.2f);
+        main.startLifetime = 1.0f;
+        main.startSpeed = new ParticleSystem.MinMaxCurve(0.8f, 2.0f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.5f, 1.4f);
         main.startColor = GameData.DustColors[Mathf.Clamp(terrain, 0, 3)];
         main.maxParticles = 400;
         main.loop = true;
@@ -169,7 +222,7 @@ public static class CarFactory
                      new[] { new GradientAlphaKey(0.9f, 0f), new GradientAlphaKey(0f, 1f) });
         col.color = grad;
         var szl = ps.sizeOverLifetime; szl.enabled = true;
-        szl.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.5f, 1f, 1.8f));
+        szl.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.5f, 1f, 1.4f));
         var rend = dGo.GetComponent<ParticleSystemRenderer>();
         rend.sharedMaterial = MatHelper.MakeParticle(SoftCircle());
         ps.Play();
@@ -578,5 +631,199 @@ public static class CarFactory
         Disc(v, "SpareRim", 0.40f, 0.03f, chrome, new Vector3(0f, 1.06f, -1.35f), AxisZ);
         Tube(v, "Whip", new Vector3(-0.88f, 0.95f, -1.55f), new Vector3(-0.95f, 2.45f, -1.62f), 0.03f, black);
         Box(v, "Flag", new Vector3(0.02f, 0.36f, 0.55f), 0.005f, MatHelper.MakePaint(new Color(0.10f, 0.35f, 0.85f)), new Vector3(-0.95f, 2.30f, -1.35f));
+    }
+
+    // ---------- SIÊU XE (Lamborghini / Ferrari / Bugatti) ----------
+    // Thân thấp dạng nêm, vòm bánh gợ nổi, kính chắn gió nghiêng, cánh gió sau.
+    static void BuildSupercar(Transform v, Spec s, int driver, int brand)
+    {
+        var paint = MatHelper.MakePaint(s.color);
+        var carbon = MatHelper.MakePlastic(new Color(0.035f, 0.038f, 0.042f), 0.65f);
+        var carbonGloss = MatHelper.MakePlastic(new Color(0.06f, 0.065f, 0.07f), 0.85f);
+        var chrome = MatHelper.MakeChrome();
+        var canopyMat = MatHelper.MakePlastic(new Color(0.020f, 0.025f, 0.030f), 0.92f);
+        var lamp = MatHelper.MakeEmissive(new Color(0.88f, 0.95f, 1f), 3.0f);
+        var tail = MatHelper.MakeEmissive(new Color(1f, 0.06f, 0.04f), 2.6f);
+        var amber = MatHelper.MakeEmissive(new Color(1f, 0.52f, 0.04f), 2.0f);
+
+        float hz = s.body.z * 0.5f;
+        float fz = s.body.z * 0.32f;
+        float hw = s.body.x * 0.5f;
+
+        // Thân liền khối: mũi thấp, hông phình, đuôi vuông
+        var hull = Loft(new float[,]
+        {
+            { -hz,        0.76f, 0.30f, 0.48f, 0.80f },
+            { -hz + 0.18f,0.90f, 0.20f, 0.54f, 0.70f },
+            { -hz + 0.55f,0.97f, 0.11f, 0.58f, 0.64f },
+            { -fz,        0.99f, 0.09f, 0.57f, 0.62f },
+            { -0.55f,     0.92f, 0.09f, 0.52f, 0.62f },
+            {  0.00f,     0.88f, 0.09f, 0.50f, 0.62f },
+            {  0.55f,     0.91f, 0.09f, 0.50f, 0.62f },
+            {  fz,        0.99f, 0.09f, 0.49f, 0.62f },
+            {  hz - 0.55f,0.95f, 0.10f, 0.45f, 0.66f },
+            {  hz - 0.22f,0.84f, 0.12f, 0.38f, 0.70f },
+            {  hz,        0.70f, 0.16f, 0.31f, 0.78f },
+        }, 22);
+        Part(hull, paint, v, "Body", Vector3.zero, Vector3.one);
+
+        // Khoang kính đen liền khối (mui + kính trước + kính sau)
+        var canopy = Loft(new float[,]
+        {
+            { -1.16f, 0.44f, 0.46f, 0.58f, 0.85f },
+            { -0.98f, 0.54f, 0.48f, 0.74f, 0.75f },
+            { -0.68f, 0.61f, 0.49f, 0.86f, 0.70f },
+            { -0.30f, 0.64f, 0.49f, 0.90f, 0.68f },
+            {  0.10f, 0.63f, 0.49f, 0.89f, 0.68f },
+            {  0.34f, 0.59f, 0.49f, 0.82f, 0.70f },
+            {  0.56f, 0.51f, 0.48f, 0.66f, 0.78f },
+            {  0.70f, 0.44f, 0.47f, 0.54f, 0.85f },
+        }, 22);
+        Part(canopy, canopyMat, v, "Canopy", Vector3.zero, Vector3.one);
+
+        // Sàn + ốp hông + vòm bánh
+        Box(v, "Floor", new Vector3(1.72f, 0.07f, 3.95f), 0.02f, carbon, new Vector3(0f, 0.10f, 0f));
+        for (int side = -1; side <= 1; side += 2)
+        {
+            Box(v, "FenderF" + side, new Vector3(0.42f, 0.26f, 1.24f), 0.19f, paint,
+                new Vector3(side * 0.93f, 0.38f, fz));
+            Box(v, "FenderR" + side, new Vector3(0.44f, 0.29f, 1.30f), 0.20f, paint,
+                new Vector3(side * 0.93f, 0.375f, -fz));
+            Box(v, "Sill" + side, new Vector3(0.08f, 0.10f, 1.55f), 0.02f, carbon,
+                new Vector3(side * 0.95f, 0.13f, 0f));
+            Box(v, "SideIntake" + side, new Vector3(0.06f, 0.20f, 0.55f), 0.02f, carbon,
+                new Vector3(side * 0.90f, 0.34f, -0.72f));
+            Box(v, "IntakeBlade" + side, new Vector3(0.035f, 0.03f, 0.50f), 0.01f, carbonGloss,
+                new Vector3(side * 0.935f, 0.38f, -0.72f));
+            Box(v, "Canard" + side, new Vector3(0.28f, 0.02f, 0.18f), 0.01f, carbon,
+                new Vector3(side * 0.86f, 0.205f, hz - 0.30f), Quaternion.Euler(0f, side * 16f, 0f));
+            Box(v, "MirrorArm" + side, new Vector3(0.20f, 0.035f, 0.05f), 0.01f, carbon,
+                new Vector3(side * 0.74f, 0.60f, 0.42f));
+            Box(v, "Mirror" + side, new Vector3(0.09f, 0.09f, 0.19f), 0.025f, paint,
+                new Vector3(side * 0.84f, 0.625f, 0.42f));
+        }
+
+        // Bộ chia gió trước + hốc gió + líp
+        Box(v, "Splitter", new Vector3(2.00f, 0.055f, 0.36f), 0.02f, carbon,
+            new Vector3(0f, 0.095f, hz - 0.05f));
+        Box(v, "FrontLip", new Vector3(1.70f, 0.03f, 0.10f), 0.01f, carbonGloss,
+            new Vector3(0f, 0.075f, hz + 0.11f));
+        for (int side = -1; side <= 1; side += 2)
+            Box(v, "FrontIntake" + side, new Vector3(0.44f, 0.19f, 0.10f), 0.03f, carbon,
+                new Vector3(side * 0.58f, 0.225f, hz - 0.17f));
+
+        // Lưới tản nhiệt / đèn trước theo từng hãng
+        if (brand == 2)   // Bugatti: lưới móng ngựa + 4 đèn LED mỗi bên
+        {
+            Box(v, "GrilleRing", new Vector3(0.46f, 0.30f, 0.035f), 0.06f, chrome,
+                new Vector3(0f, 0.255f, hz - 0.02f));
+            Box(v, "Grille", new Vector3(0.35f, 0.22f, 0.05f), 0.05f, carbon,
+                new Vector3(0f, 0.255f, hz - 0.005f));
+            for (int i = -2; i <= 2; i++)
+                Box(v, "GrilleSlat" + i, new Vector3(0.022f, 0.19f, 0.03f), 0.005f, carbonGloss,
+                    new Vector3(i * 0.065f, 0.255f, hz + 0.02f));
+            for (int side = -1; side <= 1; side += 2)
+                for (int q = 0; q < 2; q++)
+                    for (int r = 0; r < 2; r++)
+                        Box(v, "Headlight" + side + "_" + q + r, new Vector3(0.11f, 0.065f, 0.045f), 0.01f, lamp,
+                            new Vector3(side * (0.50f + q * 0.18f), 0.335f + r * 0.095f, hz - 0.085f));
+        }
+        else
+        {
+            Box(v, "Grille", new Vector3(1.02f, 0.15f, 0.08f), 0.03f, carbon,
+                new Vector3(0f, 0.205f, hz - 0.05f));
+            for (int side = -1; side <= 1; side += 2)
+            {
+                if (brand == 0)   // Lamborghini: đèn LED hình chữ Y
+                {
+                    Box(v, "HeadlightA" + side, new Vector3(0.32f, 0.05f, 0.05f), 0.01f, lamp,
+                        new Vector3(side * 0.56f, 0.365f, hz - 0.085f), Quaternion.Euler(0f, side * 8f, side * -14f));
+                    Box(v, "HeadlightB" + side, new Vector3(0.17f, 0.045f, 0.045f), 0.01f, lamp,
+                        new Vector3(side * 0.70f, 0.315f, hz - 0.10f), Quaternion.Euler(0f, side * 8f, side * -46f));
+                    Box(v, "HeadlightC" + side, new Vector3(0.15f, 0.04f, 0.04f), 0.01f, lamp,
+                        new Vector3(side * 0.47f, 0.405f, hz - 0.095f), Quaternion.Euler(0f, side * 8f, side * 26f));
+                }
+                else              // Ferrari: đèn LED mảnh vuốt ngang
+                {
+                    Box(v, "HeadlightA" + side, new Vector3(0.44f, 0.05f, 0.05f), 0.01f, lamp,
+                        new Vector3(side * 0.58f, 0.375f, hz - 0.085f), Quaternion.Euler(0f, side * 9f, side * -4f));
+                    Box(v, "HeadlightB" + side, new Vector3(0.13f, 0.05f, 0.04f), 0.01f, lamp,
+                        new Vector3(side * 0.35f, 0.335f, hz - 0.07f), Quaternion.Euler(0f, side * 9f, side * 34f));
+                }
+                Box(v, "Indicator" + side, new Vector3(0.12f, 0.035f, 0.03f), 0.01f, amber,
+                    new Vector3(side * 0.40f, 0.30f, hz - 0.14f));
+            }
+        }
+
+        // Khe thông gió ca-pô
+        Box(v, "HoodVent", new Vector3(0.46f, 0.02f, 0.46f), 0.01f, carbon,
+            new Vector3(0f, 0.505f, hz - 1.02f));
+        for (int i = -1; i <= 1; i++)
+            Box(v, "HoodSlat" + i, new Vector3(0.028f, 0.012f, 0.42f), 0.004f, carbonGloss,
+                new Vector3(i * 0.11f, 0.518f, hz - 1.02f));
+
+        // Đuôi: nắp động cơ, đèn hậu, khuếch tán, ống xả
+        Box(v, "RearPanel", new Vector3(1.76f, 0.26f, 0.10f), 0.03f, carbon,
+            new Vector3(0f, 0.34f, -hz + 0.18f));
+        Box(v, "Diffuser", new Vector3(1.62f, 0.10f, 0.40f), 0.02f, carbon,
+            new Vector3(0f, 0.13f, -hz + 0.16f));
+        for (int i = -2; i <= 2; i++)
+            Box(v, "DiffFin" + i, new Vector3(0.035f, 0.13f, 0.36f), 0.01f, carbonGloss,
+                new Vector3(i * 0.32f, 0.14f, -hz + 0.14f));
+        Box(v, "TailStrip", new Vector3(1.44f, 0.05f, 0.04f), 0.01f, tail,
+            new Vector3(0f, 0.485f, -hz + 0.10f));
+        for (int side = -1; side <= 1; side += 2)
+        {
+            Box(v, "Taillight" + side, new Vector3(0.30f, 0.09f, 0.05f), 0.02f, tail,
+                new Vector3(side * 0.60f, 0.445f, -hz + 0.10f));
+            Tube(v, "Exhaust" + side, new Vector3(side * 0.30f, 0.205f, -hz + 0.30f),
+                new Vector3(side * 0.32f, 0.215f, -hz - 0.02f), 0.10f, chrome);
+            Disc(v, "ExhaustTip" + side, 0.12f, 0.05f, carbonGloss,
+                new Vector3(side * 0.32f, 0.215f, -hz - 0.03f), AxisZ);
+        }
+        for (int i = 0; i < 4; i++)
+            Box(v, "DeckVent" + i, new Vector3(0.52f, 0.018f, 0.10f), 0.005f, carbon,
+                new Vector3(0f, 0.565f, -hz + 0.72f + i * 0.17f));
+
+        // Cánh gió sau (Bugatti cánh nhỏ, hai hãng kia cánh lớn)
+        float wingY = brand == 2 ? 0.72f : 0.92f;
+        float wingW = brand == 2 ? 1.52f : 1.86f;
+        for (int side = -1; side <= 1; side += 2)
+            Tube(v, "WingStrut" + side, new Vector3(side * 0.55f, 0.56f, -hz + 0.52f),
+                new Vector3(side * 0.55f, wingY, -hz + 0.44f), 0.045f, carbon);
+        Box(v, "Wing", new Vector3(wingW, 0.05f, 0.40f), 0.015f, carbon,
+            new Vector3(0f, wingY, -hz + 0.40f), Quaternion.Euler(-8f, 0f, 0f));
+        for (int side = -1; side <= 1; side += 2)
+            Box(v, "WingPlate" + side, new Vector3(0.03f, 0.17f, 0.46f), 0.01f, carbon,
+                new Vector3(side * (wingW * 0.5f - 0.02f), wingY, -hz + 0.40f));
+
+        // Chi tiết thương hiệu
+        if (brand == 0)   // Lamborghini: sọc đen ca-pô + khe gió
+        {
+            for (int side = -1; side <= 1; side += 2)
+                Box(v, "Stripe" + side, new Vector3(0.10f, 0.015f, 1.15f), 0.005f, carbon,
+                    new Vector3(side * 0.17f, 0.505f, hz - 1.02f));
+        }
+        else if (brand == 1)   // Ferrari: khiên vàng + sọc vàng
+        {
+            var yellow = MatHelper.MakePaint(new Color(0.98f, 0.82f, 0.12f));
+            for (int side = -1; side <= 1; side += 2)
+                Disc(v, "Shield" + side, 0.17f, 0.02f, yellow,
+                    new Vector3(side * 0.905f, 0.36f, 0.05f), AxisX);
+            Box(v, "StripeF", new Vector3(0.24f, 0.012f, 1.15f), 0.005f, yellow,
+                new Vector3(0f, 0.505f, hz - 1.02f));
+        }
+        else   // Bugatti: dải đen hai tông
+        {
+            Box(v, "StripeB", new Vector3(0.36f, 0.015f, 1.18f), 0.005f, carbon,
+                new Vector3(0f, 0.508f, hz - 1.02f));
+            Box(v, "StripeB2", new Vector3(0.30f, 0.012f, 0.85f), 0.005f, carbon,
+                new Vector3(0f, 0.62f, -1.30f));
+        }
+
+        // Biển số
+        Box(v, "Plate", new Vector3(0.50f, 0.10f, 0.03f), 0.01f,
+            MatHelper.MakePlastic(new Color(0.86f, 0.87f, 0.84f), 0.4f),
+            new Vector3(0f, 0.205f, -hz + 0.17f));
     }
 }
